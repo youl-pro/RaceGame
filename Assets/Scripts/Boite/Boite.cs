@@ -5,17 +5,18 @@ public class Boite : MonoBehaviour
 {
     [SerializeField] private float delaiReapparition = 5f;   // secondes avant le retour de la boîte
 
-    private Renderer rendu;
-    private Collider zone;
+    private Renderer rendu; // c'est un composant Unity responsable de l'affichage visuel d'un objet
+    private Collider zone; // composant Unity qui définit une zone de collision.
 
     private void Awake()
     {
-        rendu = GetComponentInChildren<Renderer>();
+        rendu = GetComponentInChildren<Renderer>(); // nos deux variable serait liée au Render et collidor
         zone = GetComponent<Collider>();
     }
 
     private bool disponible = true;
-    private void OnTriggerEnter(Collider autre)
+
+    private void OnTriggerEnter(Collider autre) // methode
     {
         if (!disponible) return;
         ControleVoiture collecteur = autre.GetComponentInParent<ControleVoiture>();
@@ -41,6 +42,7 @@ public class Boite : MonoBehaviour
         disponible = true;
     }
 
+    // afficher la boite, 
     private void Afficher(bool visible)
     {
         rendu.enabled = visible;

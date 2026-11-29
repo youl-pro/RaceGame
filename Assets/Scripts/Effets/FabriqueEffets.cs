@@ -1,5 +1,4 @@
 using UnityEngine;
-
 public static class FabriqueEffets
 {
     public static IEffet CreerAleatoire()

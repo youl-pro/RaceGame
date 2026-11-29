@@ -46,7 +46,7 @@ public class Projectile : MonoBehaviour
         ControleVoiture victime = autre.GetComponentInParent<ControleVoiture>();
         if (victime == null || victime == lanceur) return;   // ignore le lanceur
 
-        victime.Voiture.RecevoirEffet(effet);   // la bombe immobilise la victime
+        victime.SubirBombe(effet);   // saut, retour sur la route, clignotement  
         Destroy(gameObject);
     }
 }

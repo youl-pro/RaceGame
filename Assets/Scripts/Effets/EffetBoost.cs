@@ -1,5 +1,4 @@
-﻿using UnityEngine;
-public class EffetBoost : IEffet
+﻿public class EffetBoost : IEffet
 {
     private float facteur;
     public float Duree { get; }
