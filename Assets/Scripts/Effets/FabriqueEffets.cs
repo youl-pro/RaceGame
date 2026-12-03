@@ -8,7 +8,7 @@ public static class FabriqueEffets // Classe statique responsable de créer les 
 
         switch (choix) // Vérifie le nombre obtenu pour déterminer quel effet créer.
         {
-            case 0: return new EffetBoost(1.5f, 3f); // Crée un boost avec un multiplicateur de 3 pendant 8 secondes.
+            case 0: return new EffetBoost(1.5f, 3f); // Crée un boost avec un multiplicateur de 1.5 pendant 3 secondes.
 
             case 1: return new EffetRalentisseur(0.5f, 2f); // Crée un ralentisseur avec un multiplicateur de 0.5 pendant 2 secondes.
 
