@@ -1,115 +1,99 @@
 using UnityEngine;
 
-/* Cette classe permet à l'ordinateur de contrôler une voiture automatiquement.
- IEntreeVoiture oblige cette classe à implémenter la méthode Lire()*/
-
+// Cette classe permet à l'ordinateur de contrôler une voiture automatiquement.
+// Elle implémente IEntreeVoiture et doit donc fournir la méthode Lire().
 public class EntreeOrdinateur : MonoBehaviour, IEntreeVoiture
 {
-    /* Référence vers le parcours de l'ordinateur.
-     Les enfants de cet objet représentent les repères que la voiture doit suivre.*/
+    // Parcours contenant les repères que la voiture doit suivre.
     [SerializeField] private Transform parcours;
 
-    /* Distance à partir de laquelle la voiture considère qu'elle a atteint un repère
-     et qu'elle peut passer au repère suivant.*/
+    // Distance à partir de laquelle la voiture passe au repère suivant.
     [SerializeField] private float distanceValidation = 6f;
 
-    // Temps d'attente avant que l'ordinateur utilise l'objet (effet) qu'il possède.
+    // Temps d'attente avant que l'ordinateur utilise un objet.
     [SerializeField] private float delaiUtilisation = 2f;
 
-    // Référence au contrôleur de la voiture.
+    // Référence vers le contrôleur de la voiture.
     private ControleVoiture controle;
 
-    // Création d'un objet PiloteOrdinateur qui décide comment la voiture doit conduire.
+    // Objet qui décide comment la voiture doit conduire.
     private PiloteOrdinateur pilote = new PiloteOrdinateur();
 
-    // Indique le numéro du repère que la voiture doit actuellement atteindre.
+    // Numéro du repère que la voiture doit atteindre.
     private int indexRepere;
 
-    // Compteur qui mesure le temps pendant lequel la voiture possède un objet.
+    // Temps écoulé depuis que la voiture possède un objet.
     private float tempsAvecObjet;
 
-    // Awake est appelée automatiquement par Unity lors de l'initialisation.
+    // Awake est appelée automatiquement par Unity à l'initialisation.
     private void Awake()
     {
-        // Récupère le composant ControleVoiture présent sur le même GameObject.
+        // Récupère le contrôleur présent sur le même GameObject.
         controle = GetComponent<ControleVoiture>();
     }
 
-    /* Cette méthode retourne les commandes que l'ordinateur souhaite appliquer à la voiture.
-     Elle respecte le contrat défini dans l'interface IEntreeVoiture.*/
+    // Retourne les commandes que l'ordinateur souhaite appliquer à la voiture.
     public CommandesVoiture Lire()
     {
-        /* Vérifie que le parcours existe, qu'il contient des repères
-           et que le contrôleur possède bien une référence vers la voiture.
-         Si une condition est vraie, on retourne des commandes vides.*/
-
+        // Vérifie que le parcours et le contrôleur sont correctement configurés.
         if (parcours == null || parcours.childCount == 0 || controle.Voiture == null)
             return new CommandesVoiture();
 
-        /* Récupère le vecteur qui indique la direction et la distance
-        / entre la voiture et le repère actuellement visé.*/
-
+        // Calcule la direction et la distance vers le repère actuel.
         Vector3 versRepere = VersRepere(indexRepere);
 
-        // Vérifie si la voiture est suffisamment proche du repère actuel.
+        // Vérifie si la voiture est suffisamment proche du repère.
         if (versRepere.magnitude < distanceValidation)
         {
-            /*Passe au repère suivant.
-             Le modulo (%) permet de revenir au premier repère
-            lorsque le dernier repère est atteint.*/
+            // Passe au repère suivant et revient au premier après le dernier.
             indexRepere = (indexRepere + 1) % parcours.childCount;
 
-            // Calcule la nouvelle direction vers le prochain repère.
+            // Calcule la direction vers le nouveau repère.
             versRepere = VersRepere(indexRepere);
         }
 
-        // Récupère la direction vers laquelle la voiture regarde actuellement.
+        // Récupère la direction vers laquelle la voiture regarde.
         Vector3 avant = transform.forward;
 
-        // Ignore la direction verticale pour effectuer les calculs sur le plan horizontal.
+        // Ignore la hauteur pour travailler uniquement sur le plan horizontal.
         avant.y = 0f;
 
-        /*Calcule l'angle entre la direction actuelle de la voiture
-        et la direction vers le repère.
-        Cet angle permet de savoir dans quelle direction tourner.*/
+        // Calcule l'angle entre la voiture et le repère pour déterminer le virage.
         float angle = Vector3.SignedAngle(avant, versRepere, Vector3.up);
 
-        /* Demande au PiloteOrdinateur de décider des commandes à partir
-         de l'angle et de la vitesse actuelle de la voiture.*/
+        // Demande au pilote de calculer les commandes selon l'angle et la vitesse.
         CommandesVoiture commandes = pilote.Decider(angle, controle.Voiture.Vitesse);
 
         // Vérifie si la voiture possède un objet dans sa réserve.
         if (controle.Voiture.Reserve != null)
         {
-            // Ajoute le temps écoulé depuis la dernière image au compteur.
+            // Ajoute le temps écoulé au compteur.
             tempsAvecObjet += Time.deltaTime;
 
             // Vérifie si le délai d'utilisation est atteint.
             if (tempsAvecObjet >= delaiUtilisation)
             {
-                // Demande à la voiture d'utiliser l'objet qu'elle possède.
+                // Demande à la voiture d'utiliser son objet.
                 commandes.Utiliser = true;
 
-                // Remet le compteur à zéro après avoir demandé l'utilisation.
+                // Réinitialise le compteur.
                 tempsAvecObjet = 0f;
             }
         }
         else
         {
-            // Si la voiture ne possède aucun objet, remet le compteur à zéro.
+            // Réinitialise le compteur si aucun objet n'est disponible.
             tempsAvecObjet = 0f;
         }
 
-        // Retourne toutes les commandes calculées par l'ordinateur.
+        // Retourne les commandes calculées.
         return commandes;
     }
 
-    /* Cette méthode calcule le vecteur allant de la voiture vers un repère précis.
-     Elle reçoit le numéro du repère à atteindre*/
+    // Calcule le vecteur entre la voiture et un repère précis.
     private Vector3 VersRepere(int index)
     {
-        /* Récupère la position du repère et soustrait la position de la voiture.
-         Le résultat représente la direction et la distance vers ce repère.*/
+        // Soustrait la position de la voiture à celle du repère.
         Vector3 v = parcours.GetChild(index).position - transform.position;
 
         // Ignore la hauteur pour conserver uniquement la direction horizontale.

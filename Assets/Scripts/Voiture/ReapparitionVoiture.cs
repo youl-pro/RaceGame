@@ -10,14 +10,13 @@ public class ReapparitionVoiture : MonoBehaviour
     private ControleVoiture controle;
     private Rigidbody corps;
 
-    private Vector3 positionSure;        // position d'il y a 1 à 2 secondes (celle où on réapparaît)
+    private Vector3 positionSure;        // position où la voiture réapparaît
     private Quaternion rotationSure;
     private Vector3 positionRecente;     // position de la dernière sauvegarde
     private Quaternion rotationRecente;
 
     private float tempsDepuisSauvegarde;
     private float tempsHorsRoute;
-    private bool etaitSurRoute = true;                           // pour le message de test
 
     private void Start()
     {
@@ -30,24 +29,24 @@ public class ReapparitionVoiture : MonoBehaviour
 
     private void Update()
     {
-        bool surRoute = SurLaRoute();
-
-        if (surRoute != etaitSurRoute)                           // message de test, à retirer plus tard
-        {
-            Debug.Log(name + (surRoute ? " : sur la route" : " : hors de la route"));
-            etaitSurRoute = surRoute;
-        }
-
-        if (surRoute)
+        if (TrouverRoute(transform.position, out RaycastHit route))
         {
             tempsHorsRoute = 0f;
-            tempsDepuisSauvegarde += Time.deltaTime;
 
+            // garde-fou : on remonte la voiture seulement si elle est vraiment enfoncée sous la surface
+            if (transform.position.y < route.point.y - 0.3f)
+            {
+                transform.position = new Vector3(transform.position.x, route.point.y + 0.3f, transform.position.z);
+                if (corps != null)
+                    corps.linearVelocity = new Vector3(corps.linearVelocity.x, 0f, corps.linearVelocity.z);
+            }
+
+            tempsDepuisSauvegarde += Time.deltaTime;
             if (tempsDepuisSauvegarde >= intervalleSauvegarde)
             {
-                positionSure = positionRecente;                  // la sauvegarde précédente devient la sûre
+                positionSure = positionRecente;
                 rotationSure = rotationRecente;
-                positionRecente = transform.position;            // et on sauvegarde la position actuelle
+                positionRecente = transform.position;
                 rotationRecente = transform.rotation;
                 tempsDepuisSauvegarde = 0f;
             }
@@ -60,27 +59,33 @@ public class ReapparitionVoiture : MonoBehaviour
         }
     }
 
-    private bool SurLaRoute()
+    // un rayon part au-dessus de la voiture et descend : il trouve la surface de la route
+    private bool TrouverRoute(Vector3 point, out RaycastHit touche)
     {
-        return Physics.Raycast(transform.position + Vector3.up, Vector3.down, 3f, masqueRoute);
+        return Physics.Raycast(point + Vector3.up * 2f, Vector3.down, out touche, 8f, masqueRoute, QueryTriggerInteraction.Ignore);
     }
 
     // utilisée par la sortie de route ET par la bombe
     public void RemettreSurRoute()
     {
-        transform.SetPositionAndRotation(positionSure + Vector3.up * 0.5f, rotationSure);
+        Vector3 position = positionSure;
+        if (TrouverRoute(positionSure, out RaycastHit route))
+            position.y = route.point.y + 0.5f;                  // un peu au-dessus de la route, la gravité fait le reste
 
-        if (corps != null)                                       // annule la vitesse de chute
+        Quaternion rotation = Quaternion.Euler(0f, rotationSure.eulerAngles.y, 0f);   // voiture bien à plat
+        transform.SetPositionAndRotation(position, rotation);
+
+        if (corps != null)
         {
             corps.linearVelocity = Vector3.zero;
             corps.angularVelocity = Vector3.zero;
         }
 
-        positionRecente = positionSure;                          // repart de cette position
+        positionRecente = positionSure;
         rotationRecente = rotationSure;
         tempsDepuisSauvegarde = 0f;
         tempsHorsRoute = 0f;
 
-        controle.Voiture.RecevoirEffet(new EffetPenalite(penalite));   // vitesse nulle + clignote
+        controle.Voiture.RecevoirEffet(new EffetPenalite(penalite));
     }
 }

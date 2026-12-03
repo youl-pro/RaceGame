@@ -1,15 +1,18 @@
-using UnityEngine;
-public static class FabriqueEffets
-{
-    public static IEffet CreerAleatoire()
-    {
-        int choix = Random.Range(0, 3);   // 0, 1 ou 2
+using UnityEngine; // Permet d'utiliser les fonctionnalités de Unity, notamment Random.
 
-        switch (choix)
+public static class FabriqueEffets // Classe statique responsable de créer les différents effets.
+{
+    public static IEffet CreerAleatoire() // Crée et retourne un effet choisi aléatoirement.
+    {
+        int choix = Random.Range(0, 3); // Génère un nombre aléatoire : 0, 1 ou 2.
+
+        switch (choix) // Vérifie le nombre obtenu pour déterminer quel effet créer.
         {
-            case 0: return new EffetBoost(1.5f, 2f);
-            case 1: return new EffetRalentisseur(0.5f, 2f);
-            default: return new EffetBombe(2f);
+            case 0: return new EffetBoost(1.5f, 3f); // Crée un boost avec un multiplicateur de 3 pendant 8 secondes.
+
+            case 1: return new EffetRalentisseur(0.5f, 2f); // Crée un ralentisseur avec un multiplicateur de 0.5 pendant 2 secondes.
+
+            default: return new EffetBombe(2f); // Crée une bombe avec une durée de 2 secondes si aucun autre cas ne correspond.
         }
     }
 }

@@ -1,23 +1,23 @@
 public class PiloteOrdinateur
 {
-    private float seuilVirage = 8f;    // en dessous de cet angle (degrés), on roule droit
-    private float angleSerre = 60f;    // virage serré : on freine
-    private float angleMoyen = 30f;    // virage moyen : on lâche l'accélérateur
+    private float seuilVirage = 8f; // Angle minimal pour commencer à tourner.
+    private float angleSerre = 60f; // Angle à partir duquel le pilote freine dans un virage.
+    private float angleMoyen = 30f; // Angle à partir duquel le pilote relâche l'accélérateur.
 
-    // angle > 0 : le repère est à droite, angle < 0 : à gauche
+    // Détermine les commandes de la voiture selon l'angle du virage et sa vitesse.
     public CommandesVoiture Decider(float angle, float vitesse)
     {
-        CommandesVoiture c = new CommandesVoiture();
+        CommandesVoiture c = new CommandesVoiture(); // Crée un nouvel ensemble de commandes.
 
-        if (angle > seuilVirage) c.Droite = true;
-        else if (angle < -seuilVirage) c.Gauche = true;
+        if (angle > seuilVirage) c.Droite = true; // Tourne à droite si l'angle dépasse le seuil.
+        else if (angle < -seuilVirage) c.Gauche = true; // Tourne à gauche si l'angle est inférieur au seuil négatif.
 
-        float ecart = angle < 0f ? -angle : angle;
+        float ecart = angle < 0f ? -angle : angle; // Calcule la valeur absolue de l'angle.
 
-        if (ecart > angleSerre && vitesse > 8f) c.Frein = true;
-        else if (ecart > angleMoyen && vitesse > 12f) { }   // relâche l'accélérateur
-        else c.Avancer = true;
+        if (ecart > angleSerre && vitesse > 8f) c.Frein = true; // Freine dans un virage serré si la vitesse est élevée.
+        else if (ecart > angleMoyen && vitesse > 12f) { } // Ne donne aucune commande pour relâcher l'accélérateur.
+        else c.Avancer = true; // Accélère lorsque les conditions de freinage ne sont pas réunies.
 
-        return c;
+        return c; // Retourne les commandes décidées pour la voiture.
     }
 }

@@ -1,47 +1,41 @@
 using UnityEngine;
 using System;
 
-
-public class Voiture: IDeplacable
-
+public class Voiture : IDeplacable
 {
-
     // ----- État de la voiture -----
 
-    private string nom;
+    private string nom; // Nom de la voiture.
+    private float vitesse; // Vitesse actuelle de la voiture.
+    public float Vitesse => vitesse; // Permet aux autres classes de lire la vitesse.
+    private float vitesseMax; // Vitesse maximale de la voiture.
+    private float vitesseRotation; // Vitesse de rotation de la voiture.
+    private float tauxFreinage; // Intensité du freinage.
+    private float tauxAcceleration = 4f; // Vitesse à laquelle la voiture accélère.
+    private float sens = 1f; // Définit le sens du déplacement : avant (1) ou arrière (-1).
+    private float multiplicateurVitesse = 1f; // Modifie la vitesse selon l'effet actif.
+    private float tempsEffetRestant = 0; // Temps restant avant la fin de l'effet actif.
+    private float tauxDeceleration = 10f; // Vitesse à laquelle la voiture ralentit sans freiner.
+    public float TempsEffetRestant => tempsEffetRestant; //temps de l'effet.
 
-    private float vitesse;        // vitesse actuelle, varie dynamiquement
-    public float Vitesse => vitesse; // pour acceder  à la vitesse de la voiture.
-    private float vitesseMax;     // vitesse maximale atteignable
-    private float vitesseRotation;
-    private float tauxFreinage;
-    private float tauxAcceleration = 4f; // à quelle vitesse elle accélère
-    private float sens = 1f; // 1 vers avant, -1 vers l'arriere.
-    private float multiplicateurVitesse = 1f; // 1 vitesse normale, 1.5 (pour Boost par exemple, elle peut faire depasser la limite de vitesse lors d'un effet)
-    private float tempsEffetRestant = 0; 
-    private float tauxDeceleration = 4f;   // nouveau, pour ralentir quand on relâche
+    //------ Interface pour rajouter des effets.
 
+    private IEffet effetActif; // Représente l'effet actuellement appliqué à la voiture.
+    public IEffet EffetActif => effetActif; // Permet aux autres classes de consulter l'effet actif.
+    private IEffet reserve; // Stocke un effet pour une utilisation ultérieure.
+    public IEffet Reserve => reserve; // Permet aux autres classes de consulter l'effet en réserve.
 
-
-    //------Interface pour rajout des effets.
-    private IEffet effetActif;
-    public IEffet EffetActif => effetActif;
-    private IEffet reserve;
-    public IEffet Reserve => reserve;
+    // Initialise la voiture avec son nom et ses caractéristiques.
     public Voiture(string nom, float vitesseMax, float vitesseRotation, float tauxFreinage)
-    { 
+    {
         this.nom = nom;
         this.vitesseMax = vitesseMax;
-        this.vitesse = 0f; // commence à l'arrêt
+        this.vitesse = 0f; // La voiture commence à l'arrêt.
         this.vitesseRotation = vitesseRotation;
         this.tauxFreinage = tauxFreinage;
     }
 
-
-
-
-
-    //augmenter la vitesse, si il y a effet le multiplier( multiplicateurVitesse)
+    // Calcule la nouvelle vitesse en fonction de l'accélération et du multiplicateur.
     private float CalculerAcceleration(float deltaTime)
     {
         return Math.Min(
@@ -49,56 +43,56 @@ public class Voiture: IDeplacable
             vitesse + tauxAcceleration * deltaTime
         );
     }
+
+    // Fait avancer la voiture et définit le sens vers l'avant.
     public void Avancer(float deltaTime)
     {
         sens = 1f;
         vitesse = CalculerAcceleration(deltaTime);
     }
 
+    // Fait reculer la voiture et définit le sens vers l'arrière.
     public void Reculer(float deltaTime)
     {
         sens = -1f;
         vitesse = CalculerAcceleration(deltaTime);
     }
 
+    // Calcule la diminution progressive de la vitesse.
     private float CalculerDeceleration(float deltaTime)
     {
         return Math.Max(0f, vitesse - tauxDeceleration * deltaTime);
-
     }
-    // ralentissement sans arret brusque.
+
+    // Ralentit progressivement la voiture sans freinage brusque.
     public void Decelerer(float deltaTime)
     {
         vitesse = CalculerDeceleration(deltaTime);
-
     }
 
-    // dimunuer la vitesse.
+    // Calcule la diminution de vitesse provoquée par le freinage.
     private float CalculerFreinage(float deltaTime)
     {
-      return   Math.Max(0f, vitesse - tauxFreinage * deltaTime);
+        return Math.Max(0f, vitesse - tauxFreinage * deltaTime);
     }
 
+    // Diminue la vitesse de la voiture en freinant.
     public void Freiner(float deltaTime)
     {
         vitesse = CalculerFreinage(deltaTime);
     }
 
-
-    /* le sens du deplacement sera jouer par sens = 1(Avant) ou -1(Arriere)
-       Notre fonction sera private car elle sera seulement utiliser dans la classe voiture.*/
+    // Calcule la distance parcourue selon la vitesse, le temps et le sens.
     private float CalculerDeplacement(float deltaTime)
     {
         return sens * vitesse * deltaTime;
-
     }
 
+    // Retourne la distance de déplacement calculée.
     public float Deplacer(float deltaTime)
     {
         return CalculerDeplacement(deltaTime);
     }
-
-
 
     // Calcule l'angle de rotation vers la gauche.
     private float CalculerRotationGauche(float deltaTime)
@@ -106,13 +100,12 @@ public class Voiture: IDeplacable
         return -vitesseRotation * deltaTime;
     }
 
-    // Retourne l'angle calculé.
+    // Retourne l'angle de rotation vers la gauche si la voiture avance.
     public float TournerGauche(float deltaTime)
     {
         if (vitesse <= 0f) return 0f;
-        return  CalculerRotationGauche(deltaTime);
+        return CalculerRotationGauche(deltaTime);
     }
-
 
     // Calcule l'angle de rotation vers la droite.
     private float CalculerRotationDroite(float deltaTime)
@@ -120,26 +113,22 @@ public class Voiture: IDeplacable
         return vitesseRotation * deltaTime;
     }
 
-    // Retourne l'angle calculé.
+    // Retourne l'angle de rotation vers la droite si la voiture avance.
     public float TournerDroite(float deltaTime)
     {
         if (vitesse <= 0f) return 0f;
-
         return CalculerRotationDroite(deltaTime);
     }
 
+    //---------- IEffet
 
-
-
-
-
-    //----------IEffet
-
+    // Place un effet dans la réserve en remplaçant le précédent.
     public void Stocker(IEffet effet)
     {
-        reserve = effet;   // remplace l'objet précédent
+        reserve = effet;
     }
 
+    // Récupère l'effet en réserve et vide la réserve.
     public IEffet PrendreReserve()
     {
         IEffet effet = reserve;
@@ -147,32 +136,35 @@ public class Voiture: IDeplacable
         return effet;
     }
 
+    // Définit le multiplicateur qui modifie la vitesse maximale.
     public void DefinirMultiplicateur(float facteur)
     {
         multiplicateurVitesse = facteur;
     }
 
+    // Remplace l'effet actif par un nouvel effet et l'applique à la voiture.
     public void RecevoirEffet(IEffet effet)
     {
-        effetActif?.Retirer(this);       // un seul effet à la fois : le nouveau remplace l'ancien
+        effetActif?.Retirer(this);
         effetActif = effet;
         tempsEffetRestant = effet.Duree;
         effet.Appliquer(this);
     }
 
-    public void MettreAJourEffets()
+    // Met à jour la durée de l'effet et retire celui-ci lorsqu'il expire.
+    public void MettreAJourEffets(float deltaTime)
     {
         if (effetActif != null)
         {
-            tempsEffetRestant -= Time.deltaTime;
+            tempsEffetRestant -= deltaTime;
             if (tempsEffetRestant <= 0f)
             {
                 effetActif.Retirer(this);
                 effetActif = null;
             }
         }
-        // la vitesse ne peut pas dépasser la limite du moment
+
+        // Empêche la vitesse de dépasser la limite autorisée par le multiplicateur actuel.
         vitesse = Mathf.Min(vitesse, vitesseMax * multiplicateurVitesse);
     }
-
 }

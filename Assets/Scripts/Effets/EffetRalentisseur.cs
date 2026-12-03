@@ -2,7 +2,7 @@
 {
     private float facteur;
     public float Duree { get; }
-
+    public string Nom => "Ralentisseur"; // afficher le nom du ralentisseur.
     public EffetRalentisseur(float facteur, float duree)
     {
         this.facteur = facteur;

@@ -1,0 +1,22 @@
+
+{
+    "name": "JeuDeCourse.Tests",
+    "rootNamespace": "",
+    "references": [
+        "GUID:baf65c9695b21f44781f81a7fe3b993f"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}
