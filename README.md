@@ -140,3 +140,8 @@ Les assets suivants appartiennent à leurs auteurs et ne sont pas redistribués 
 - **Ayanleh Osman Houssein** : scripts C#, conduite, course, effets, intégration Unity.
 - **Saré Soumaila** : recherche, tests, relecture et vérification du code.
 - Travail commun : conception, essais du jeu, interface et validation.
+
+
+## Contexte académique
+
+Cours INF 1011 – Genie logiciel, Département de mathématiques et d'informatique, UQTR. Professeur : William Flageol.
