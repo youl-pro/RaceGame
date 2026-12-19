@@ -4,7 +4,7 @@ Jeu de course automobile 3D développé avec **Unity** et **C#** : circuit de mo
 
 Projet de session du cours **INF1011 – Génie logiciel** (UQTR, automne 2026), réalisé en équipe de deux.
 
-![Menu principal](docs/images/01-menu.png)
+![Menu principal](docs/01-menu.png)
 
 ## Fonctionnalités
 
@@ -22,15 +22,15 @@ Projet de session du cours **INF1011 – Génie logiciel** (UQTR, automne 2026),
 
 | Boîtes sur la route | Effet actif dans le HUD | Bombe en route vers l'adversaire |
 |---|---|---|
-| ![Boîtes](docs/images/04-boites.png) | ![HUD effet](docs/images/06-hud-effet.png) | ![Projectile](docs/images/07-projectile.png) |
+| ![Boîtes](docs/04-boites.png) | ![HUD effet](docs/06-hud-effet.png) | ![Projectile](docs/07-projectile.png) |
 
 | Fin de course (écran partagé) | Tableau d'honneur |
 |---|---|
-| ![Fin de course](docs/images/08-fin-course.png) | ![Tableau d'honneur](docs/images/09-tableau-honneur.png) |
+| ![Fin de course](docs/08-fin-course.png) | ![Tableau d'honneur](docs/09-tableau-honneur.png) |
 
 Circuit et repères suivis par l'ordinateur :
 
-![Circuit](docs/images/03-circuit.png)
+![Circuit](docs/03-circuit.png)
 
 ## Commandes
 
@@ -50,7 +50,7 @@ La logique métier (C# pur, indépendante de `MonoBehaviour`) est séparée des 
 - `Voiture` : modèle métier (vitesse, accélération, effets), testable sans scène.
 - `ControleVoiture` : fait le lien entre `Voiture` et `Transform`, `Rigidbody` et `AudioSource`.
 
-```
+```text
 Assets/Scripts/
 ├── Boite/        boîtes de récupération
 ├── Core/         GestionnaireJeu, ModeJeu, EtatJeu
@@ -73,15 +73,15 @@ Assets/Scripts/
 
 | Singleton | Observer | Strategy |
 |---|---|---|
-| ![Singleton](docs/images/10-singleton.png) | ![Observer](docs/images/11-observer.png) | ![Strategy](docs/images/13-strategy.png) |
+| ![Singleton](docs/10-singleton.png) | ![Observer](docs/11-observer.png) | ![Strategy](docs/13-strategy.png) |
 
 Diagramme de séquence de l'Observer (du point de contrôle à la fin de course) :
 
-![Séquence Observer](docs/images/12-sequence-observer.png)
+![Séquence Observer](docs/12-sequence-observer.png)
 
 Modèle de la voiture, sources de commandes et système d'effets :
 
-![UML voiture](docs/images/14-uml-voiture.png)
+![UML voiture](docs/14-uml-voiture.png)
 
 ### Principes SOLID
 
@@ -103,7 +103,7 @@ Modèle de la voiture, sources de commandes et système d'effets :
 | `PiloteOrdinateurTests` | 6 | décisions de conduite selon l'angle et la vitesse |
 | `TableauHonneurTests` | 6 | historique, tri, limite, sauvegarde JSON |
 
-![Test Runner](docs/images/21-tests.png)
+![Test Runner](docs/21-tests.png)
 
 Pour les lancer : **Window → General → Test Runner → EditMode → Run All**.
 
